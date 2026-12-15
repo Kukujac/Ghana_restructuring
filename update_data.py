@@ -1,12 +1,13 @@
 """Rebuild data/data.js from a QGIS GeoPackage (stdlib only).
-Usage: python update_data.py path/to/Ghana_Territories.gpkg
+Usage: python update_data.py path/to/Sales_Territories.gpkg
 Run it again after editing attributes or styles in QGIS, then re-upload data/data.js."""
-import sqlite3, struct, json, sys, xml.etree.ElementTree as ET
-SRC = sys.argv[1] if len(sys.argv) > 1 else 'Ghana_Territories.gpkg'
+import os, sqlite3, struct, json, sys, xml.etree.ElementTree as ET
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'Sales_Territories.gpkg'
 KEYS = {'Electrified HH Per Location': 'loc', 'Electrified HH per Terr.': 'terrPts',
-        'ghana_restructuring Regional': 'regions', 'ghana_restructuring_4_territory New': 'territories'}
+        'Ghana Restruturing 4 Regional New': 'regions', 'ghana_restructuring_5_territory_new': 'territories',
+        'ghana_restructuring_5_territory_MD': 'md'}
 DROP = {'altitudemode','tessellate','extrude','visibility','draworder','icon','timestamp','begin','end',
-        'ogc_fid','ogc_fid0','description','layer','path','pkuid'}
+        'ogc_fid','ogc_fid0','ogc_fid1','ogc_fid2','description','layer','path','pkuid'}
 def wkb(b, o):
     e = '<' if b[o] == 1 else '>'; raw = struct.unpack(e+'I', b[o+1:o+5])[0]; o += 5
     z = bool(raw & 0x80000000) or raw // 1000 in (1, 3); m = bool(raw & 0x40000000) or raw // 1000 in (2, 3)
@@ -38,7 +39,7 @@ for table, key in KEYS.items():
     cur = db.execute('select * from "%s"' % table); names = [d[0] for d in cur.description]; feats = []
     for row in cur:
         d = dict(zip(names, row)); g = geom(d.pop('geom')); d.pop('fid', None)
-        d = {k: v for k, v in d.items() if k not in DROP}; g['coordinates'] = rnd(g['coordinates'])
+        d = {k: v for k, v in d.items() if k.lower() not in DROP}; g['coordinates'] = rnd(g['coordinates'])
         feats.append({"type": "Feature", "properties": d, "geometry": g})
     out['layers'][key] = {"type": "FeatureCollection", "features": feats}
     try:
@@ -47,5 +48,5 @@ for table, key in KEYS.items():
         cats = {c.get('value'): syms.get(c.get('symbol')) for c in r.iter('category')}
         out['styles'][key] = cats if cats else next(iter(syms.values()))
     except Exception: out['styles'][key] = None
-open('data/data.js', 'w').write('const GH=' + json.dumps(out, separators=(',', ':')) + ';')
+os.makedirs('data', exist_ok=True); open('data/data.js', 'w').write('const GH=' + json.dumps(out, separators=(',', ':')) + ';')
 print({k: len(v['features']) for k, v in out['layers'].items()}, 'written to data/data.js')
