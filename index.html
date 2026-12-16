@@ -166,7 +166,7 @@ const regions=L.geoJSON(GH.layers.regions,{
 const territories=L.geoJSON(GH.layers.territories,{
  style:f=>({color:'#232323',weight:1,fillColor:tcol(f.properties.territory),fillOpacity:.5}),
  onEachFeature:(f,l)=>{const p=f.properties,c=tcol(p.territory);
-  l.bindPopup(pop(p.territory||'Territory',p.name,c,[['Category',p.category],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
+  l.bindPopup(pop(p.territory||'Territory',p.name,c,[['Category',p.category],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Major towns',clean(p['major towns'])]]));
   l.on('mouseover',()=>l.setStyle({weight:3})).on('mouseout',()=>territories.resetStyle(l));
   p._layer=l;}
 });
@@ -175,7 +175,7 @@ const mcol=c=>MC[c]||'#9aa59d';
 const mdLayer=L.geoJSON(HASMD?GH.layers.md:{type:'FeatureCollection',features:[]},{
  style:f=>({color:'#232323',weight:1.5,fillColor:mcol(f.properties.category),fillOpacity:.5}),
  onEachFeature:(f,l)=>{const p=f.properties,c=mcol(p.category);
-  l.bindPopup(pop(p.territory||'Merged territory',p.name,c,[['Distributor',p.category],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
+  l.bindPopup(pop(p.territory||'Merged territory',p.name,c,[['Distributor',p.category],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Major towns',clean(p['major towns'])]]));
   l.on('mouseover',()=>l.setStyle({weight:3})).on('mouseout',()=>mdLayer.resetStyle(l));p._layer=l}
 });
 const TIERS={High:'#d7191c',Medium:'#f2a900',Low:'#2e8b57'};
