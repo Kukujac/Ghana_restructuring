@@ -211,7 +211,7 @@ const heatReg=mkHeat(RG.map(f=>{const c=ctr(f.geometry);return[c.lat,c.lng,sum(L
 territories.addTo(map); locL.addTo(map);
 const TRACK=new Set([osm,sat,regions,territories,mdLayer,locL,terL,heatHH,heatHH2,heatPOS,heatTerr,heatReg]);
 const HEATS=[['HH per MMDA',heatHH],['HH per territory (points)',heatHH2],['Target POS',heatPOS],['Territories (total HH)',heatTerr],['Regions (HH in boundary)',heatReg]];
-const LAYS=[['Regions',regions],['Territories',territories]].concat(HASMD?[['Merged territories',mdLayer]]:[]).concat([['MMDAs by location',locL],['MMDAs by territory',terL]]);
+const LAYS=[['Regions',regions],['Territories',territories]].concat(HASMD?[['Mega Dealer Territories',mdLayer]]:[]).concat([['MMDAs by location',locL],['MMDAs by territory',terL]]);
 const lc=L.control({position:'topright'});
 lc.onAdd=()=>{const d=L.DomUtil.create('div','lc');
  d.innerHTML=`<div class="lg-h lc-h" role="button" tabindex="0" aria-label="Show or hide layer panel">Layers<span class="lg-c"></span></div><div class="lc-body"><div class="lc-t">Map</div><div class="lc-seg"><button data-b="osm">Street</button><button data-b="sat">Satellite</button></div><div class="lc-t">Show</div>${LAYS.map((x,i)=>`<label class="lc-r"><input type="checkbox" data-l="${i}"><span>${x[0]}</span></label>`).join('')}<div class="lc-t">Heatmap</div><select class="lc-sel" data-h aria-label="Heatmap"><option value="">None</option>${HEATS.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></div>`;
@@ -238,7 +238,7 @@ function drawLegend(){
  const on=l=>map.hasLayer(l),h=[],S=t=>`<div class="lg-s">${t}</div>`;
  if(on(territories)){const g={};Object.keys(TC).filter(k=>k!=='NULL').sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k=>{const m=k.match(/^(.*?)\s*(\d+)$/),n=m?m[1]:k,v=m?m[2]:'';(g[n]=g[n]||[]).push([k,v,TC[k]])});
   h.push(S('Territories')+Object.entries(g).map(([n,a])=>`<div class="lg-row"><span class="lg-rl">${n}</span><span class="lg-chips">${a.map(x=>`<span class="lg-i" title="${x[0]}"><i style="background:${x[2]}"></i>${x[1]||x[0]}</span>`).join('')}</span></div>`).join(''))}
- if(on(mdLayer))h.push(S('Merged territories')+`<div class="lg-wrap">${Object.keys(MC).filter(k=>k!=='NULL').sort().map(k=>sw(MC[k],k,1)).join('')}</div>`);
+ if(on(mdLayer))h.push(S('Mega Dealer Territories')+`<div class="lg-wrap">${Object.keys(MC).filter(k=>k!=='NULL').sort().map(k=>sw(MC[k],k,1)).join('')}</div>`);
  if(on(regions))h.push(S('Regions')+RG.map(f=>sw(RC[f.properties.name]||'#ccc',f.properties.name,1)).join(''));
  if(on(locL)||on(terL))h.push(S('MMDA density')+sw(TIERS.High,'High (target POS '+tierL.hi+'+)')+sw(TIERS.Medium,'Medium ('+tierL.lo+' to '+(tierL.hi-1)+')')+sw(TIERS.Low,'Low (below '+tierL.lo+')'));
  if(HEATS.some(x=>on(x[1])))h.push(S('Heatmap')+`<div class="lg-bar"></div><div class="lg-lh"><span>Low</span><span>High</span></div>`);
