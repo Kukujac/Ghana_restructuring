@@ -166,7 +166,7 @@ const regions=L.geoJSON(GH.layers.regions,{
 const territories=L.geoJSON(GH.layers.territories,{
  style:f=>({color:'#232323',weight:1,fillColor:tcol(f.properties.territory),fillOpacity:.5}),
  onEachFeature:(f,l)=>{const p=f.properties,c=tcol(p.territory);
-  l.bindPopup(pop(p.territory||'Territory',p.name,c,[['Category',p.category],['TSM',p.tsm],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
+  l.bindPopup(pop(p.territory||'Territory',p.name,c,[['Category',p.category],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
   l.on('mouseover',()=>l.setStyle({weight:3})).on('mouseout',()=>territories.resetStyle(l));
   p._layer=l;}
 });
@@ -175,7 +175,7 @@ const mcol=c=>MC[c]||'#9aa59d';
 const mdLayer=L.geoJSON(HASMD?GH.layers.md:{type:'FeatureCollection',features:[]},{
  style:f=>({color:'#232323',weight:1.5,fillColor:mcol(f.properties.category),fillOpacity:.5}),
  onEachFeature:(f,l)=>{const p=f.properties,c=mcol(p.category);
-  l.bindPopup(pop(p.territory||'Merged territory',p.name,c,[['Distributor',p.category],['TSM',p.tsm],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
+  l.bindPopup(pop(p.territory||'Merged territory',p.name,c,[['Distributor',p.category],['DE',p.de],['Electrified HH',p['total elec hh']?fmt(p['total elec hh']):null],['DStv target',p.dstv_target],['GOtv target',p.gotv_target],['Contribution',clean(p.regional_contribution)],['Major towns',clean(p['major towns'])]]));
   l.on('mouseover',()=>l.setStyle({weight:3})).on('mouseout',()=>mdLayer.resetStyle(l));p._layer=l}
 });
 const TIERS={High:'#d7191c',Medium:'#f2a900',Low:'#2e8b57'};
@@ -334,7 +334,7 @@ wire(mm.querySelector('#m2'),byReg,r=>mmdaGroup(L1.filter(f=>(f.properties.Regio
 wire(mm.querySelector('#m3'),posT,r=>{const n=String(r[0]).toUpperCase();fitTerr(p=>String(p.territory||'').toUpperCase()===n)||fitTerr(p=>String(p.territory||'').toUpperCase().startsWith(n))});
 wire(te.querySelector('#tc'),cats,r=>{const fs=TR.filter(f=>(f.properties.category||'Unassigned')===r[0]&&f.properties._layer);if(!fs.length)return;if(!map.hasLayer(territories))territories.addTo(map);
  const uq=k=>[...new Set(fs.map(f=>f.properties[k]).filter(v=>v&&v!=='None'&&v!=='Vacant'))].join(', ');
- grpPop(r[0],'Distributor',MC[r[0]]||'#e0a800',[['Territories',fs.length],['Territory list',fs.map(f=>f.properties.territory).sort().join(', ')],['Electrified HH',fmt(sum(fs,f=>f.properties['total elec hh']))],['TSM',uq('tsm')],['DE',uq('de')]],L.featureGroup(fs.map(f=>f.properties._layer)).getBounds())});
+ grpPop(r[0],'Distributor',MC[r[0]]||'#e0a800',[['Territories',fs.length],['Territory list',fs.map(f=>f.properties.territory).sort().join(', ')],['Electrified HH',fmt(sum(fs,f=>f.properties['total elec hh']))],['DE',uq('de')]],L.featureGroup(fs.map(f=>f.properties._layer)).getBounds())});
 wire(rg.querySelector('#r1'),byName,r=>openReg(r[0]));
 wire(rg.querySelector('#r2'),cnt,r=>openReg(r[0]));
 
